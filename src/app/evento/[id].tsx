@@ -35,21 +35,6 @@ interface EventoDados {
   }[];
 }
 
-const horariosTeste = {
-  "2026-11-30": [
-    { id: 1, horario: "14:00", disponivel: true },
-    { id: 2, horario: "16:00", disponivel: true },
-    { id: 3, horario: "19:00", disponivel: true },
-  ],
-  "2026-12-01": [
-    { id: 4, horario: "15:00", disponivel: true },
-    { id: 5, horario: "20:00", disponivel: false },
-  ],
-  "2026-12-03": [
-    { id: 6, horario: "18:00", disponivel: true },
-  ],
-};
-
 export default function Evento() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -62,11 +47,24 @@ export default function Evento() {
     enabled: !!id,
   });
 
-  const horariosDoDia = horariosTeste[dataSelecionada as keyof typeof horariosTeste] || [];
+  const horariosPorData: Record<string, { id: number; horario: string; disponivel: boolean }[]> = {};
 
-  const dataFormatada = dataSelecionada
-    ? dataSelecionada.split("-").reverse().join("/")
-    : "";
+  data?.sessoes?.forEach((sessao) => {
+    const data = sessao.dataHora.split("T")[0];
+    const horario = sessao.dataHora.split("T")[1].substring(0, 5);
+
+    if (!horariosPorData[data]) {
+      horariosPorData[data] = [];
+    }
+
+    horariosPorData[data].push({
+      id: sessao.id,
+      horario,
+      disponivel: true,
+    });
+  });
+
+  const horariosDoDia = horariosPorData[dataSelecionada] || [];
 
   if (isLoading) {
     return <ActivityIndicator size="large" color="#722F37" />;
@@ -98,7 +96,7 @@ export default function Evento() {
         <Text style={styles.subtitulo}>Escolha uma data</Text>
 
         <CalendarioEvento
-          horariosPorData={horariosTeste}
+          horariosPorData={horariosPorData}
           onDataSelecionada={(data) => {
             setDataSelecionada(data);
             setHorarioSelecionado(null);
@@ -115,7 +113,6 @@ export default function Evento() {
         />
       </View>
 
-      
     </ScrollView>
   );
 }
