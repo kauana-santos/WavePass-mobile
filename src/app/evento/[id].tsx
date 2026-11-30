@@ -1,11 +1,37 @@
-
 import Header from "@/components/Header/Header";
 import { useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, ActivityIndicator } from "react-native";
 import { fonts } from "@/styles/globalStyles";
+
+import { useQuery } from "@tanstack/react-query";
+import { buscaEvento } from "@/services/eventoService";
 
 import { useLocalSearchParams } from "expo-router";
 import CalendarioEvento from "@/components/CalendarioEvento/CalendarioEvento";
+
+interface EventoDados {
+  id: number;
+  nome: string;
+  artistas: string;
+  genero: string;
+  faixaEtaria: string;
+  local: string;
+  cidade: string;
+  estado: string;
+  precoMinimo: number;
+  imagemBanner: string;
+  imagemCard: string;
+  descricaoCompleta: string;
+  sessoes: {
+    id: number;
+    dataHora: string;
+  }[];
+  setores: {
+    id: number;
+    tipo: string;
+    preco: number;
+  }[];
+}
 
 const horariosTeste = {
   "2026-11-30": [
@@ -23,45 +49,54 @@ const horariosTeste = {
 };
 
 export default function Evento() {
-  const { imagem, titulo, local, descricao } = useLocalSearchParams<{
-    imagem?: string;
-    titulo?: string;
-    local?: string;
-    descricao?: string;
-  }>();
+  const { id } = useLocalSearchParams<{ id: string }>();
 
   const [dataSelecionada, setDataSelecionada] = useState("");
   const [horarioSelecionado, setHorarioSelecionado] = useState<number | null>(null);
 
+  const { data, isLoading, isError } = useQuery<EventoDados>({
+    queryKey: ["evento", id],
+    queryFn: () => buscaEvento(id),
+    enabled: !!id,
+  });
+
   const horariosDoDia = horariosTeste[dataSelecionada as keyof typeof horariosTeste] || [];
-  
+
   const dataFormatada = dataSelecionada
     ? dataSelecionada.split("-").reverse().join("/")
     : "";
+
+  if (isLoading) {
+    return <ActivityIndicator size="large" color="#722F37" />;
+  }
+
+  if (isError || !data) {
+    return <Text>Não foi possível carregar o evento.</Text>;
+  }
 
   return (
     <ScrollView style={styles.container}>
       <Header />
 
       <Image
-        source={{ uri: imagem || "https://placehold.co/600x400" }}
+        source={{ uri: data.imagemBanner || data.imagemCard }}
         style={styles.imagem}
         resizeMode="cover"
       />
 
       <View style={styles.containerDescricao}>
         <Text style={styles.titulo}>
-          {titulo || "Nome do evento"}
+          {data.nome || "Nome do evento"}
         </Text>
 
         <Text style={styles.local}>
-          {local || "Local do evento"}
+          {data.local || "Local do evento"}
         </Text>
 
         <Text style={styles.subtitulo}>Sobre o evento</Text>
 
         <Text style={styles.descricao}>
-          {descricao || "Descrição do evento"}
+          {data.descricaoCompleta || "Descrição do evento"}
         </Text>
       </View>
 
@@ -77,9 +112,7 @@ export default function Evento() {
         />
       </View>
 
-      {/* Container dos horários da data selecionada */}
       <View style={styles.containerData}>
-
         <View style={styles.cabecalhoData}>
           <Text style={styles.subtitulo}>
             {dataSelecionada ? "Horários disponíveis" : "Selecione uma data"}
@@ -109,15 +142,13 @@ export default function Evento() {
                   styles.botaoHorario,
                   !item.disponivel && styles.horarioIndisponivel,
                   horarioSelecionado === item.id && styles.horarioSelecionado,
-                ]}
-              >
+                ]}>
                 <Text
                   style={[
                     styles.textoHorario,
                     !item.disponivel && styles.textoIndisponivel,
                     horarioSelecionado === item.id && styles.textoSelecionado,
-                  ]}
-                >
+                  ]}>
                   {item.horario}
                 </Text>
 
@@ -130,7 +161,6 @@ export default function Evento() {
             ))}
           </View>
         )}
-
       </View>
     </ScrollView>
   );
