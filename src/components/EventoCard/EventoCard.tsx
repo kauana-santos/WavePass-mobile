@@ -6,7 +6,7 @@ interface EventoCardProps {
   titulo: string;
   local: string;
   data: string;
-  onPress?: () => void;
+  onPress?: () => any;
 }
 
  
