@@ -15,12 +15,12 @@ import { Link, router, useLocalSearchParams } from "expo-router";
 import FiltroModal from "@/components/FiltroModal/filtroModal";
 
 const categorias = [
-    { id: 1, nome: "Shows", categoriaApi: "SHOWS", imagem: require("@/assets/images/mascotes/shows.png") },
-    { id: 2, nome: "Festas", categoriaApi: "FESTAS", imagem: require("@/assets/images/mascotes/DISCO.png") },
+    { id: 1, nome: "Shows", categoriaApi: "SHOW", imagem: require("@/assets/images/mascotes/shows.png") },
+    { id: 2, nome: "Festas", categoriaApi: "FESTA", imagem: require("@/assets/images/mascotes/DISCO.png") },
     { id: 3, nome: "Teatros", categoriaApi: "TEATRO", imagem: require("@/assets/images/mascotes/teatro.png") },
-    { id: 4, nome: "Exposições", categoriaApi: "EXPOSICOES", imagem: require("@/assets/images/mascotes/artes.png") },
-    { id: 5, nome: "Jogos", categoriaApi: "JOGOS", imagem: require("@/assets/images/mascotes/jogos.png") },
-    { id: 6, nome: "Filmes", categoriaApi: "CINEMA", imagem: require("@/assets/images/mascotes/cinema.png") },
+    { id: 4, nome: "Exposições", categoriaApi: "EXPOSICAO", imagem: require("@/assets/images/mascotes/artes.png") },
+    { id: 5, nome: "Jogos", categoriaApi: "GAMES", imagem: require("@/assets/images/mascotes/jogos.png") },
+    { id: 6, nome: "Filmes", categoriaApi: "FILMES", imagem: require("@/assets/images/mascotes/cinema.png") },
     { id: 7, nome: "Gastronomia", categoriaApi: "GASTRONOMIA", imagem: require("@/assets/images/mascotes/gastronomia.png") },
 ];
 
@@ -50,42 +50,50 @@ export default function Index() {
 
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  async function buscarEventos(categoria?: string, pagina = 0){
-    try{
-      setCarregando(true);
-      const resultado = await listarEventos(
-        categorias ? {categoria} : {}, pagina
-      );
-      setEventos(resultado.content)
-      setTotalPaginas(resultado.totalPages)
-      setPaginaAtual(resultado.number)
-    } catch(error){
-      console.log("Erro ao buscar eventos:", error);
-      Alert.alert("Erro", "Não foi possível carregar os eventos.");
-    } finally{
-      setCarregando(false)
+  async function buscarEventos(categoria?: string, pagina = 0) {
+    try {
+        setCarregando(true);
+
+        const resultado = await listarEventos(
+            categoria ? { categoria } : filtrosAplicados,
+            pagina
+        );
+
+        setEventos(resultado.content);
+        setTotalPaginas(resultado.totalPages);
+        setPaginaAtual(resultado.number);
+
+    } catch (error) {
+        console.log("Erro ao buscar eventos:", error);
+        Alert.alert("Erro", "Não foi possível carregar os eventos.");
+    } finally {
+        setCarregando(false);
     }
-  }
+}
 
   useEffect(() => {
     buscarEventos();
   }, [])
 
   async function aplicarFiltros(filtros: filtros) {
-  setFiltrosAplicados(filtros);
-  setVisivel(false);
+    setFiltrosAplicados(filtros);
+    setCategoriaSelecionada(null);
+    setVisivel(false);
+    setCarregando(true);
 
-  setCarregando(true);
+    try {
+        const resultado = await listarEventos(filtros, 0);
 
-  try {
-    const resultado = await listarEventos(filtros);
-    setEventos(resultado.content);
-  } catch (erro) {
-    console.error('Erro ao filtrar eventos:', erro);
-  } finally {
-    setCarregando(false);
+        setEventos(resultado.content);
+        setTotalPaginas(resultado.totalPages);
+        setPaginaAtual(resultado.number);
+
+    } catch (erro) {
+        console.error("Erro ao filtrar eventos:", erro);
+    } finally {
+        setCarregando(false);
+    }
   }
-}
 
   function selecionarCategoria(categoria: string) {
     const novaCategoria = categoriaSelecionada === categoria ? null : categoria;
