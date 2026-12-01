@@ -1,5 +1,5 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { fonts } from '@/styles/globalStyles'
+import { fonts } from '@/styles/globalStyles';
 
 interface EventoCardProps {
   imagem: string;
@@ -8,8 +8,6 @@ interface EventoCardProps {
   data: string;
   onPress?: () => any;
 }
-
- 
 
 export default function EventoCard({imagem, titulo, local, data, onPress}: EventoCardProps) {
   return (
@@ -23,6 +21,7 @@ export default function EventoCard({imagem, titulo, local, data, onPress}: Event
           <Text style={styles.descricao}>{data}</Text>
         </View>
     </Pressable>
+    
   )
 }
 
