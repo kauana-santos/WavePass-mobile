@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
         backgroundColor: "#722F37",
     },
     texto: {
-        color: "#333",
+        color: "#f5f3f3",
     },
     textoSelecionado: {
         color: "#fff",

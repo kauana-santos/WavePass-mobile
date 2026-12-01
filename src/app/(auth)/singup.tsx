@@ -1,10 +1,10 @@
 
 import { Link, useRouter } from "expo-router";
-import {Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, KeyboardAvoidingView, Platform } from "react-native";
 
 import { fonts } from "@/styles/globalStyles";
-import { useAuth } from "../context/AuthContext";
 import { useState } from "react";
+import { useAuth } from "../context/AuthContext";
 
 export default function Signup() {
 
@@ -78,7 +78,9 @@ export default function Signup() {
     };
 
     return (
-        <ScrollView style={style.container}>
+        <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={style.container}>
 
             <View style={style.containerImage}>
                 <Image source={require("@/assets/logo.png")} />
@@ -186,7 +188,7 @@ export default function Signup() {
 
             </View>
 
-        </ScrollView>
+        </KeyboardAvoidingView>
     );
 }
 

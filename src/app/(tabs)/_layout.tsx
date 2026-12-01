@@ -2,8 +2,10 @@ import { Tabs } from 'expo-router';
 import { Image } from 'react-native';
 import { Foundation } from "@react-native-vector-icons/foundation";
 import { Feather } from "@react-native-vector-icons/feather";
+import {useSafeAreaInsets} from "react-native-safe-area-context"
 
 export default function Tabslayout() {
+    const inserts = useSafeAreaInsets();
   return (
     <Tabs 
         screenOptions={{
@@ -15,8 +17,8 @@ export default function Tabslayout() {
 
         tabBarStyle: {
           backgroundColor: "#f5e6c8",
-          height: 65,
-          paddingBottom: 8,
+          height: 65 + inserts.bottom,
+          paddingBottom: 8 + inserts.bottom,
           paddingTop: 8,
         },
       }}
