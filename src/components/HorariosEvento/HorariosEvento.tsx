@@ -1,5 +1,5 @@
-
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import React, { useState, useRef } from "react";
+import { View, Text, Pressable, StyleSheet, Animated, Modal } from "react-native";
 import { fonts } from "@/styles/globalStyles";
 
 interface Horario {
@@ -23,6 +23,10 @@ export default function HorariosEvento({
   horarioSelecionado,
   onSelecionarHorario,
 }: Props) {
+  const [toastVisivel, setToastVisivel] = useState(false);
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const progressAnim = useRef(new Animated.Value(1)).current;
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const dataFormatada = dataSelecionada
     ? dataSelecionada.split("-").reverse().join("/")
@@ -30,11 +34,47 @@ export default function HorariosEvento({
 
   const todasAsDatas = Object.entries(horariosPorData);
 
+  function handlePressHorario(item: Horario) {
+    onSelecionarHorario(item.id);
+
+    if (timerRef.current) clearTimeout(timerRef.current);
+
+    setToastVisivel(true);
+    fadeAnim.setValue(0);
+    progressAnim.setValue(1);
+
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(progressAnim, {
+        toValue: 0,
+        duration: 3000,
+        useNativeDriver: false,
+      }),
+    ]).start();
+
+    timerRef.current = setTimeout(() => {
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: true,
+      }).start(() => setToastVisivel(false));
+    }, 3000);
+  }
+
+  const larguraBarra = progressAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0%", "100%"],
+  });
+
   const renderizarHorario = (item: Horario) => (
     <Pressable
       key={item.id}
       disabled={!item.disponivel}
-      onPress={() => onSelecionarHorario(item.id)}
+      onPress={() => handlePressHorario(item)}
       style={[
         styles.botaoHorario,
         !item.disponivel && styles.horarioIndisponivel,
@@ -52,18 +92,38 @@ export default function HorariosEvento({
       </Text>
 
       {!item.disponivel && (
-        <Text style={styles.textoIndisponivel}>
-          Esgotado
-        </Text>
+        <Text style={styles.textoIndisponivel}>Esgotado</Text>
       )}
     </Pressable>
   );
 
   return (
     <View style={styles.containerData}>
+      <Modal
+        transparent
+        visible={toastVisivel}
+        animationType="none"
+        statusBarTranslucent
+      >
+        <View style={styles.toastOverlay} pointerEvents="none">
+          <Animated.View style={[styles.toastCard, { opacity: fadeAnim }]}>
+            <View style={styles.toastContent}>
+              <Text style={styles.toastText}>Reservado com Sucesso!</Text>
+            </View>
+            <View style={styles.progressTrack}>
+              <Animated.View
+                style={[styles.progressBar, { width: larguraBarra }]}
+              />
+            </View>
+          </Animated.View>
+        </View>
+      </Modal>
+
       <View style={styles.cabecalhoData}>
         <Text style={styles.subtitulo}>
-          {dataSelecionada ? "Horários disponíveis" : "Datas e horários disponíveis"}
+          {dataSelecionada
+            ? "Horários disponíveis"
+            : "Datas e horários disponíveis"}
         </Text>
 
         {dataSelecionada ? (
@@ -111,6 +171,49 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: "#EEEEEE",
+  },
+  toastOverlay: {
+    flex: 1,
+    justifyContent: "flex-start",
+    alignItems: "center",
+    paddingTop: 50,
+    paddingHorizontal: 16,
+  },
+  toastCard: {
+    width: "100%",
+    maxWidth: 400,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 8,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    elevation: 8,
+    borderWidth: 1,
+    borderColor: "#EAEAEA",
+  },
+  toastContent: {
+    paddingVertical: 22,
+    paddingHorizontal: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  toastText: {
+    fontSize: 16,
+    fontFamily: fonts.dmSansMedium,
+    fontWeight: "700",
+    color: "#111111",
+    textAlign: "center",
+  },
+  progressTrack: {
+    width: "100%",
+    height: 5,
+    backgroundColor: "#E8F5E9",
+  },
+  progressBar: {
+    height: "100%",
+    backgroundColor: "#4CAF50",
   },
   cabecalhoData: {
     marginBottom: 10,
@@ -168,4 +271,4 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: "#999999",
   },
-});
+})
