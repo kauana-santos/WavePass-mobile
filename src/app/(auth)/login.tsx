@@ -1,4 +1,4 @@
-import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, TextInput, View,KeyboardAvoidingView  } from "react-native";
 import { fonts } from '@/styles/globalStyles'
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -36,7 +36,7 @@ export default function login() {
     }
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView style={styles.container}>
         <View style={styles.containerImage}>
             <Image source={require('@/assets/logo.png')}/>
         </View>
@@ -74,7 +74,7 @@ export default function login() {
                 
             </View>
         </View>
-    </View>
+    </KeyboardAvoidingView>
   )
 }
 
