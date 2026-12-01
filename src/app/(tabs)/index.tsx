@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, View } from "react-native";
+import { use, useEffect, useState } from "react";
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import CarouselComponente from "@/components/CarroselComponente/CarouselComponente";
@@ -7,11 +7,12 @@ import CategoriaCard from "@/components/CategoriaCard/CategoriaCard";
 import EventoCard from "@/components/EventoCard/EventoCard";
 import Header from "@/components/Header/Header";
 import MarqueeComponente from "@/components/Marquee/MarqueeComponente";
-import { listarEventos } from "../../services/eventoService";
+import { listarEventos, filtros } from "../../services/eventoService";
 
 import { fonts } from '@/styles/globalStyles';
 import Paginacao from "@/components/Paginacao/Paginacao";
 import { Link, router, useLocalSearchParams } from "expo-router";
+import FiltroModal from "@/components/FiltroModal/filtroModal";
 
 const categorias = [
     { id: 1, nome: "Shows", categoriaApi: "SHOWS", imagem: require("@/assets/images/mascotes/shows.png") },
@@ -44,7 +45,10 @@ export default function Index() {
   const [paginaAtual, setPaginaAtual] = useState(0);
   const [totalPaginas, setTotalPaginas] = useState(0);
 
-   const { id } = useLocalSearchParams<{ id: string }>();
+  const [visivel, setVisivel] = useState(false)
+  const [filtrosAplicados, setFiltrosAplicados] = useState<filtros>({});
+
+  const { id } = useLocalSearchParams<{ id: string }>();
 
   async function buscarEventos(categoria?: string, pagina = 0){
     try{
@@ -66,6 +70,22 @@ export default function Index() {
   useEffect(() => {
     buscarEventos();
   }, [])
+
+  async function aplicarFiltros(filtros: filtros) {
+  setFiltrosAplicados(filtros);
+  setVisivel(false);
+
+  setCarregando(true);
+
+  try {
+    const resultado = await listarEventos(filtros);
+    setEventos(resultado.content);
+  } catch (erro) {
+    console.error('Erro ao filtrar eventos:', erro);
+  } finally {
+    setCarregando(false);
+  }
+}
 
   function selecionarCategoria(categoria: string) {
     const novaCategoria = categoriaSelecionada === categoria ? null : categoria;
@@ -127,8 +147,15 @@ export default function Index() {
 
         <View>
           <Text style={styles.titulo}>Eventos</Text>
-          <Link href="/evento/evento"> teste
-          </Link>
+          <Pressable style={styles.filtroBtn} onPress={() => setVisivel(true)}>
+            <Text style={styles.filtroTexto}>Filtros</Text>
+          </Pressable>
+
+          <FiltroModal
+            visivel={visivel}
+            onFechar={() => setVisivel(false)}
+            onAplicar={aplicarFiltros}
+          />
 
           <View style={styles.containerEventos}>
             {carregando ? (
@@ -199,6 +226,19 @@ const styles = StyleSheet.create({
     fontFamily: fonts.dmSansMedium,
     fontSize: 20,
     marginLeft: 15
-
+  },
+  filtroBtn:{
+    borderWidth: 1,
+    borderRightWidth: 3,
+    borderRadius:3,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    width: 80,
+    marginHorizontal: 30,
+    marginVertical: 10
+  },
+  filtroTexto:{
+    fontFamily: fonts.dmSans,
+    fontSize: 15
   }
 })
