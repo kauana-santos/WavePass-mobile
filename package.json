@@ -11,6 +11,7 @@
     "@react-native-vector-icons/feather": "^14.0.0",
     "@react-native-vector-icons/fontawesome6": "^14.0.0",
     "@react-native-vector-icons/foundation": "^14.0.0",
+    "@ronradtke/react-native-markdown-display": "^9.0.3",
     "@tanstack/react-query": "^5.107.1",
     "axios": "^1.21.1",
     "expo": "~58.0.23",
@@ -44,6 +45,8 @@
   "devDependencies": {
     "@types/react": "~19.3.0",
     "@types/react-native-vector-icons": "^6.4.18",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   },
   "scripts": {

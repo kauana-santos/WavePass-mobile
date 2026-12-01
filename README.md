@@ -54,3 +54,15 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Wave no mobile
+
+Abra o Wave pelo mascote na aba central. O botão X volta para o início; o botão Voltar do Android segue a navegação das abas. A conversa e o rascunho ficam em memória entre telas e são descartados ao encerrar o app, sair da conta ou trocar de usuário.
+
+O chat usa o Axios compartilhado e o Bearer token configurado pelo AuthProvider, com a sessão existente em SecureStore no mobile. Não há armazenamento adicional de tokens ou conversas.
+
+A API padrão é https://wavepass-api.onrender.com. Para usar o backend local, crie `.env.local` com `EXPO_PUBLIC_API_URL=http://localhost:8080` e reinicie o Expo. Essa configuração vale também para login, usuários e eventos.
+
+No emulador Android, use `http://10.0.2.2:8080` para alcançar o localhost do computador. No simulador iOS ou navegador no computador, use `http://localhost:8080`. Em aparelho físico, use o Render ou `adb reverse tcp:8080 tcp:8080` com Android conectado por USB e a URL localhost. Sem esse redirecionamento, localhost aponta para o próprio aparelho.
+
+O endpoint é `POST /api/wavepass/chat/mensagens`. Para verificar as regras e o contrato com HTTP simulado, execute `node --test tests/chat.test.cjs`.
