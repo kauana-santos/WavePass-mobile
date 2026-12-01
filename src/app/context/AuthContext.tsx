@@ -8,6 +8,7 @@ interface AuthProps {
     authState?: {
         token: string | null;
         autenticado: boolean | null;
+        userId: string | null;
     };
 
     onRegister?: (
@@ -27,6 +28,7 @@ interface AuthProviderProps {
 }
 
 const TOKEN_KEY = "wavepass_token";
+const USER_ID_KEY = "wavepass_user_id";
 export const API_URL = "https://wavepass-api.onrender.com";
 
 const AuthContext = createContext<AuthProps>({});
@@ -35,27 +37,26 @@ export const useAuth = () => {
     return useContext(AuthContext);
 };
 
-const getToken = async () => {
+const getItem = async (key: string) => {
     if (Platform.OS === "web") {
-        return localStorage.getItem(TOKEN_KEY);
+        return localStorage.getItem(key);
     }
-
-    return await SecureStore.getItemAsync(TOKEN_KEY);
+    return await SecureStore.getItemAsync(key);
 };
 
-const saveToken = async (token: string) => {
+const saveItem = async (key: string, value: string) => {
     if (Platform.OS === "web") {
-        localStorage.setItem(TOKEN_KEY, token);
+        localStorage.setItem(key, value);
     } else {
-        await SecureStore.setItemAsync(TOKEN_KEY, token);
+        await SecureStore.setItemAsync(key, value);
     }
 };
 
-const removeToken = async () => {
+const removeItem = async (key: string) => {
     if (Platform.OS === "web") {
-        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(key);
     } else {
-        await SecureStore.deleteItemAsync(TOKEN_KEY);
+        await SecureStore.deleteItemAsync(key);
     }
 };
 
@@ -63,27 +64,32 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
     const [authState, setAuthState] = useState<{
         token: string | null;
+        userId: string | null;
         autenticado: boolean | null;
     }>({
         token: null,
+        userId: null,
         autenticado: null
     });
 
     useEffect(() => {
         const loadToken = async () => {
             try {
-                const token = await getToken();
+                const token = await getItem(TOKEN_KEY);
+                const userId = await getItem(USER_ID_KEY);
 
                 if (token) {
                     axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 
                     setAuthState({
                         token: token,
+                        userId,
                         autenticado: true
                     });
                 } else {
                     setAuthState({
                         token: null,
+                        userId: null,
                         autenticado: false
                     });
                 }
@@ -91,6 +97,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             } catch (error) {
                 setAuthState({
                     token: null,
+                    userId: null,
                     autenticado: false
                 });
             }
@@ -127,17 +134,23 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             const result = await axios.post(`${API_URL}/api/wavepass/usuario/login`, { email, senha });
 
             const token = result.data.token;
+            const rawId = result.data.id ?? result.data.usuarioId ?? result.data.user?.id;
+            const userId = rawId ? String(rawId) : null;
 
             if (!token) {
                 throw new Error("Token não retornado pelo servidor.");
             }
 
-            await saveToken(token);
+            await saveItem(TOKEN_KEY, token);
+            if (userId) {
+                await saveItem(USER_ID_KEY, userId);
+            }
 
             axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 
             setAuthState({
                 token,
+                userId,
                 autenticado: true
             });
 
@@ -152,12 +165,14 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     };
 
     const logout = async () => {
-        await removeToken();
+        await removeItem(TOKEN_KEY);
+        await removeItem(USER_ID_KEY);
 
         delete axios.defaults.headers.common["Authorization"];
 
         setAuthState({
             token: null,
+            userId: null,
             autenticado: false
         });
     };
