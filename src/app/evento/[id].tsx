@@ -79,9 +79,9 @@ export default function Evento() {
       <Header />
 
       <Image
-        source={{ uri: data.imagemBanner || data.imagemCard }}
+        source={{ uri: data.imagemBanner  }}
         style={styles.imagem}
-        resizeMode="cover"
+        resizeMode="contain"
       />
 
       <View>
@@ -108,8 +108,9 @@ export default function Evento() {
         <HorariosEvento 
           dataSelecionada={dataSelecionada}
           horariosDoDia={horariosDoDia}
+          horariosPorData={horariosPorData}
           horarioSelecionado={horarioSelecionado}
-          onSelecionarHorario={(id:any) => setHorarioSelecionado(id)}
+          onSelecionarHorario={(id: number) => setHorarioSelecionado(id)}
         />
       </View>
 
