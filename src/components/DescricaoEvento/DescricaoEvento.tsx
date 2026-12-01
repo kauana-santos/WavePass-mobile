@@ -1,0 +1,50 @@
+
+import { View, Text, StyleSheet } from "react-native";
+import { fonts } from "@/styles/globalStyles";
+
+interface Props {
+  nome: string;
+  local: string;
+  descricao: string;
+}
+
+export default function DescricaoEvento({ nome, local, descricao }: Props) {
+  return (
+    <View style={styles.containerDescricao}>
+      <Text style={styles.titulo}>{nome || "Nome do evento"}</Text>
+
+      <Text style={styles.local}>{local || "Local do evento"}</Text>
+
+      <Text style={styles.subtitulo}>Sobre o evento</Text>
+
+      <Text style={styles.descricao}>
+        {descricao || "Descrição do evento"}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  containerDescricao: {
+    marginHorizontal: 15,
+  },
+  titulo: {
+    fontSize: 23,
+    fontFamily: fonts.dmSansMedium,
+    marginBottom: 8,
+  },
+  local: {
+    fontSize: 15,
+    marginBottom: 20,
+  },
+  subtitulo: {
+    fontSize: 18,
+    fontFamily: fonts.dmSansMedium,
+    marginBottom: 12,
+  },
+  descricao: {
+    fontSize: 15,
+    lineHeight: 23,
+    marginBottom: 20,
+  },
+});

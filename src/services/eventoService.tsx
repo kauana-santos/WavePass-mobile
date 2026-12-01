@@ -20,3 +20,9 @@ export async function listarEventos(filtros?: filtros, pagina =0){
     })
     return resposta.data;
 }
+
+export async function buscaEvento(id: string){
+    const resposta = await axios.get(`${API_URL}/api/wavepass/evento/${id}`);
+
+    return resposta.data
+}

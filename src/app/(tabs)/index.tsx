@@ -11,6 +11,7 @@ import { listarEventos } from "../../services/eventoService";
 
 import { fonts } from '@/styles/globalStyles';
 import Paginacao from "@/components/Paginacao/Paginacao";
+import { Link, router, useLocalSearchParams } from "expo-router";
 
 const categorias = [
     { id: 1, nome: "Shows", categoriaApi: "SHOWS", imagem: require("@/assets/images/mascotes/shows.png") },
@@ -42,6 +43,8 @@ export default function Index() {
 
   const [paginaAtual, setPaginaAtual] = useState(0);
   const [totalPaginas, setTotalPaginas] = useState(0);
+
+   const { id } = useLocalSearchParams<{ id: string }>();
 
   async function buscarEventos(categoria?: string, pagina = 0){
     try{
@@ -124,6 +127,8 @@ export default function Index() {
 
         <View>
           <Text style={styles.titulo}>Eventos</Text>
+          <Link href="/evento/evento"> teste
+          </Link>
 
           <View style={styles.containerEventos}>
             {carregando ? (
@@ -137,9 +142,14 @@ export default function Index() {
                 local={`${evento.cidade} - ${evento.estado}`}
                 data={
                     evento.sessoes?.[0]?.dataHora
-                        ? new Date(evento.sessoes[0].dataHora).toLocaleDateString("pt-BR")
-                        : "Data não informada"
-                }/>
+                      ? new Date(evento.sessoes[0].dataHora).toLocaleDateString("pt-BR")
+                      : "Data não informada"
+                }
+                onPress={() => router.push({
+                  pathname: "/evento/[id]",
+                  params: { id: String(evento.id) }
+                })}    
+                />
               )) 
             ): ( <Text>Não foi possivel listar os eventos</Text>)}
             

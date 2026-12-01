@@ -11,6 +11,7 @@ interface Horario {
 
 interface Props {
   horariosPorData: Record<string, Horario[]>;
+  onDataSelecionada: (data: string) => void;
 }
 
 // Configuração do calendário em português
@@ -41,9 +42,10 @@ LocaleConfig.locales['pt-br'] = {
 
 LocaleConfig.defaultLocale = 'pt-br';
 
-export default function CalendarioEvento({ horariosPorData }: Props) {
+export default function CalendarioEvento({ horariosPorData, onDataSelecionada }: Props) {
 
   const [dataSelecionada, setDataSelecionada] = useState('');
+  
 
   // Marca os dias que possuem horários disponíveis
   const datasMarcadas = useMemo(() => {
@@ -88,12 +90,13 @@ export default function CalendarioEvento({ horariosPorData }: Props) {
 
         onDayPress={(day) => {
           setDataSelecionada(day.dateString);
+          onDataSelecionada(day.dateString);
         }}
 
         theme={{
-          textDayHeaderFontSize: 11,
-          textDayFontSize: 13,
-          textMonthFontSize: 15,
+          textDayHeaderFontSize: 14,
+          textDayFontSize: 16,
+          textMonthFontSize: 17,
           textMonthFontWeight: 'bold',
           arrowColor: '#722F37',
           selectedDayBackgroundColor: '#722F37',
