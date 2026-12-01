@@ -19,7 +19,7 @@ interface AuthProps {
         dataNascimento: string,
         senha: string
     ) => Promise<any>;
-    onLogin?: (email: string, password: string) => Promise<any>;
+    onLogin?: (email: string, senha: string) => Promise<any>;
     onLogout?: () => Promise<any>;
 }
 
@@ -117,21 +117,28 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
                 senha
             };
 
-            const result = await axios.post(`${API_URL}/api/wavepass/usuario/registerClient`, dadosCadastro);
+            const result = await axios.post(`${API_URL}/api/wavepass/usuario/registerClient`, dadosCadastro, { headers: { Authorization: undefined } });
 
             return result.data;
 
         } catch (e: any) {
+            console.log("Erro no cadastro:", JSON.stringify(e.response?.data, null, 2));
+
             return {
                 error: true,
-                msg: e.response?.data?.message || e.response?.data?.mensagem || e.response?.data?.msg || "Erro ao realizar cadastro."
+                msg: e.response?.data?.mensagem || "Erro ao realizar cadastro."
             };
         }
     };
 
     const login = async (email: string, senha: string) => {
         try {
-            const result = await axios.post(`${API_URL}/api/wavepass/usuario/login`, { email, senha });
+            const dadosLogin = {
+                email: email.trim().toLowerCase(),
+                senha
+            };
+
+            const result = await axios.post(`${API_URL}/api/wavepass/usuario/login`, dadosLogin, { headers: { Authorization: undefined } });
 
             const token = result.data.token;
             const rawId = result.data.id ?? result.data.usuarioId ?? result.data.user?.id;
@@ -142,6 +149,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             }
 
             await saveItem(TOKEN_KEY, token);
+
             if (userId) {
                 await saveItem(USER_ID_KEY, userId);
             }
@@ -157,9 +165,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             return result.data;
 
         } catch (e: any) {
+            console.log("Erro no login:", JSON.stringify(e.response?.data, null, 2));
+
             return {
                 error: true,
-                msg: e.response?.data?.message || e.response?.data?.mensagem || "Erro ao realizar login."
+                msg: e.response?.data?.message || e.response?.data?.mensagem || e.response?.data?.msg || "Erro ao realizar login."
             };
         }
     };

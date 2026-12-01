@@ -5,10 +5,11 @@ import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 import { fonts } from "@/styles/globalStyles";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Signup() {
 
-    
+    const insets = useSafeAreaInsets();
 
     const { onRegister } = useAuth();
     const router = useRouter();
@@ -21,6 +22,20 @@ export default function Signup() {
     const [dataNascimento, setDataNascimento] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [loading, setLoading] = useState(false);
+
+    const formatarData = (texto: string) => {
+        const numeros = texto.replace(/\D/g, "").slice(0, 8);
+
+        let dataFormatada = numeros;
+
+        if (numeros.length > 4) {
+             dataFormatada = `${numeros.slice(0, 2)}/${numeros.slice(2, 4)}/${numeros.slice(4)}`;
+        } else if (numeros.length > 2) {
+            dataFormatada = `${numeros.slice(0, 2)}/${numeros.slice(2)}`;
+        }
+
+        setDataNascimento(dataFormatada);
+    };
 
     const handleSingup = async () => {
 
@@ -36,6 +51,17 @@ export default function Signup() {
             return;
         }
 
+        // Verifica os requisitos básicos da senha
+        if (!/[A-Z]/.test(senha) || !/[a-z]/.test(senha) || !/[!@#$%^&*(),.?":{}|<>_\-+=/\\[\];'`~]/.test(senha)) {
+            Alert.alert(
+                "Senha inválida",
+                "A senha deve conter pelo menos uma letra maiúscula, uma letra minúscula e um caractere especial."
+            );
+            return;
+        }
+
+        const dataFormatada = dataNascimento.split("/").reverse().join("-");
+
         try {
             setLoading(true);
 
@@ -44,7 +70,7 @@ export default function Signup() {
                 return;
             }
 
-            const result = await onRegister(nome, email.trim().toLowerCase(), cpf, telefone, dataNascimento, senha);
+            const result = await onRegister(nome, email.trim().toLowerCase(), cpf, telefone, dataFormatada, senha);
 
             if (result?.error) {
                 Alert.alert("Erro", result.msg);
@@ -75,6 +101,8 @@ export default function Signup() {
         } finally {
             setLoading(false);
         }
+
+        
     };
 
     return (
@@ -82,111 +110,102 @@ export default function Signup() {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={style.container}>
 
-            <View style={style.containerImage}>
-                <Image source={require("@/assets/logo.png")} />
-            </View>
-
-            <View style={style.containerForm}>
-
-                <View style={style.inputContainer}>
-                    <Text style={style.formLabel}>Nome</Text>
-
-                    <TextInput
-                        value={nome}
-                        onChangeText={setNome}
+            <ScrollView
+                contentContainerStyle={{
+                    paddingBottom: insets.bottom + 25,
+                }}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={style.containerImage}>
+                    <Image source={require("@/assets/logo.png")} />
+                </View>
+                <View style={style.containerForm}>
+                    <View style={style.inputContainer}>
+                        <Text style={style.formLabel}>Nome</Text>
+                        <TextInput
+                            value={nome}
+                            onChangeText={setNome}
+                            style={style.formInput}
+                            placeholder="Digite seu nome"
+                        />
+                    </View>
+                    <View style={style.inputContainer}>
+                        <Text style={style.formLabel}>E-mail</Text>
+                        <TextInput
+                        value={email}
+                        onChangeText={setEmail}
                         style={style.formInput}
-                        placeholder="Digite seu nome"
-                    />
+                        placeholder="Digite seu e-mail"
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        />
+                    </View>
+                    <View style={style.inputContainer}>
+                        <Text style={style.formLabel}>CPF</Text>
+                        <TextInput
+                            value={cpf}
+                            onChangeText={setCpf}
+                            style={style.formInput}
+                            placeholder="Digite seu CPF"
+                            maxLength={14}
+                        />
+                    </View>
+                    <View style={style.inputContainer}>
+                        <Text style={style.formLabel}>Telefone</Text>
+                        <TextInput
+                            value={telefone}
+                            onChangeText={setTelefone}
+                            style={style.formInput}
+                            placeholder="Digite seu telefone"
+                            keyboardType="phone-pad"
+                        />
+                    </View>
+                    <View style={style.inputContainer}>
+                        <Text style={style.formLabel}>Data de nascimento</Text>
+                        <TextInput
+                            value={dataNascimento}
+                            onChangeText={formatarData}
+                            style={style.formInput}
+                            placeholder="DD/MM/AAAA"
+                            keyboardType="numeric"
+                            maxLength={10}
+                        />
+                    </View>
+                    <View style={style.inputContainer}>
+                        <Text style={style.formLabel}>Senha</Text>
+                        <TextInput
+                            value={senha}
+                            onChangeText={setSenha}
+                            style={style.formInput}
+                            placeholder="Senha"
+                            secureTextEntry/>
+                    </View>
+                    <View style={style.inputContainer}>
+                        <Text style={style.formLabel}>Confirme a senha</Text>
+                        <TextInput
+                            value={confirmPassword}
+                            onChangeText={setConfirmPassword}
+                            style={style.formInput}
+                            placeholder="Confirmar senha"
+                            secureTextEntry/>
+                    </View>
                 </View>
-
-                <View style={style.inputContainer}>
-                    <Text style={style.formLabel}>E-mail</Text>
-
-                    <TextInput
-                    value={email}
-                    onChangeText={setEmail}
-                    style={style.formInput}
-                    placeholder="Digite seu e-mail"
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    />
-                </View>
-                <View style={style.inputContainer}>
-                    <Text style={style.formLabel}>CPF</Text>
-                    <TextInput
-                        value={cpf}
-                        onChangeText={setCpf}
-                        style={style.formInput}
-                        placeholder="Digite seu CPF"
-                        keyboardType="numeric"
-                        maxLength={11}
-                    />
-                </View>
-
-                <View style={style.inputContainer}>
-                    <Text style={style.formLabel}>Telefone</Text>
-                    <TextInput
-                        value={telefone}
-                        onChangeText={setTelefone}
-                        style={style.formInput}
-                        placeholder="Digite seu telefone"
-                        keyboardType="phone-pad"
-                    />
-                </View>
-
-                <View style={style.inputContainer}>
-                    <Text style={style.formLabel}>Data de nascimento</Text>
-                    <TextInput
-                        value={dataNascimento}
-                        onChangeText={setDataNascimento}
-                        style={style.formInput}
-                        placeholder="AAAA-MM-DD"
-                        keyboardType="numeric"
-                        maxLength={10}
-                    />
-                </View>
-
-                <View style={style.inputContainer}>
-                    <Text style={style.formLabel}>Senha</Text>
-
-                    <TextInput
-                        value={senha}
-                        onChangeText={setSenha}
-                        style={style.formInput}
-                        placeholder="Senha"
-                        secureTextEntry/>
-                </View>
-
-                <View style={style.inputContainer}>
-                    <Text style={style.formLabel}>Confirme a senha</Text>
-
-                    <TextInput
-                        value={confirmPassword}
-                        onChangeText={setConfirmPassword}
-                        style={style.formInput}
-                        placeholder="Confirmar senha"
-                        secureTextEntry/>
-                </View>
-
-            </View>
-
-            <View style={style.containerBtn}>
-
-                <Pressable
-                    style={style.btn}
-                    onPress={handleSingup}
-                    disabled={loading}>
-                    <Text style={style.btnText}>
-                        {loading ? "Cadastrando..." : "Cadastrar"}
+                <View style={style.containerBtn}>
+                    <Pressable
+                        style={style.btn}
+                        onPress={handleSingup}
+                        disabled={loading}>
+                        <Text style={style.btnText}>
+                            {loading ? "Cadastrando..." : "Cadastrar"}
+                        </Text>
+                    </Pressable>
+                    <Text style={style.textSingup}>
+                        Já tem conta? <Link href="/login">Faça login</Link>
                     </Text>
-                </Pressable>
-
-                <Text style={style.textSingup}>
-                    Já tem conta? <Link href="/login">Faça login</Link>
-                </Text>
-
-            </View>
+                </View>
+            </ScrollView>
 
         </KeyboardAvoidingView>
     );

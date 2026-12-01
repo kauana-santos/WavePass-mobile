@@ -9,18 +9,18 @@ export default function login() {
     const router = useRouter();
 
     const [email, setEmail] = useState('')
-    const [password, setPassword] = useState('')
+    const [senha, setsenha] = useState('')
     const [loading, setLoading] = useState(false)
 
     const handleLogin = async () => {
-        if(!email || !password){
+        if(!email || !senha){
             Alert.alert("O preenchimento é obrigatório")
             return
         }
 
         try {
             setLoading(true)
-            const result = await onLogin?.(email,password)
+            const result = await onLogin?.(email,senha)
 
             if (result?.error) {
                 Alert.alert("Erro", result.msg)
@@ -53,10 +53,11 @@ export default function login() {
             <View style={styles.input}>
                 <Text style={styles.label}>Senha</Text>
                 <TextInput
-                value={password} 
-                onChangeText={setPassword}
+                value={senha} 
+                onChangeText={setsenha}
                 style={styles.formInput} 
-                placeholder="Senha"/>
+                placeholder="Senha"
+                secureTextEntry/>
             </View>
 
             <View style={styles.input}>
@@ -131,8 +132,8 @@ const styles = StyleSheet.create({
         fontWeight: "500",
     },
     textConta: {
-        marginTop: 4,
-        fontSize:14,
+        marginTop: 10,
+        fontSize:17,
         textAlign: "center"
     }
 
