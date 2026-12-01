@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         alignItems: "center",
         borderRadius: 6,
-        backgroundColor: "#f0f0f0",
+        backgroundColor: "#553232",
     },
     selecionado: {
         backgroundColor: "#722F37",

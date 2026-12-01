@@ -11,6 +11,7 @@ interface Horario {
 interface Props {
   dataSelecionada: string;
   horariosDoDia: Horario[];
+  horariosPorData: Record<string, Horario[]>;
   horarioSelecionado: number | null;
   onSelecionarHorario: (id: number) => void;
 }
@@ -18,6 +19,7 @@ interface Props {
 export default function HorariosEvento({
   dataSelecionada,
   horariosDoDia,
+  horariosPorData,
   horarioSelecionado,
   onSelecionarHorario,
 }: Props) {
@@ -26,11 +28,42 @@ export default function HorariosEvento({
     ? dataSelecionada.split("-").reverse().join("/")
     : "";
 
+  const todasAsDatas = Object.entries(horariosPorData);
+
+  const renderizarHorario = (item: Horario) => (
+    <Pressable
+      key={item.id}
+      disabled={!item.disponivel}
+      onPress={() => onSelecionarHorario(item.id)}
+      style={[
+        styles.botaoHorario,
+        !item.disponivel && styles.horarioIndisponivel,
+        horarioSelecionado === item.id && styles.horarioSelecionado,
+      ]}
+    >
+      <Text
+        style={[
+          styles.textoHorario,
+          !item.disponivel && styles.textoIndisponivel,
+          horarioSelecionado === item.id && styles.textoSelecionado,
+        ]}
+      >
+        {item.horario}
+      </Text>
+
+      {!item.disponivel && (
+        <Text style={styles.textoIndisponivel}>
+          Esgotado
+        </Text>
+      )}
+    </Pressable>
+  );
+
   return (
     <View style={styles.containerData}>
       <View style={styles.cabecalhoData}>
         <Text style={styles.subtitulo}>
-          {dataSelecionada ? "Horários disponíveis" : "Selecione uma data"}
+          {dataSelecionada ? "Horários disponíveis" : "Datas e horários disponíveis"}
         </Text>
 
         {dataSelecionada ? (
@@ -39,43 +72,30 @@ export default function HorariosEvento({
       </View>
 
       {!dataSelecionada ? (
-        <Text style={styles.textoInfo}>
-          Escolha uma data no calendário para visualizar os horários do evento.
-        </Text>
+        todasAsDatas.length === 0 ? (
+          <Text style={styles.textoInfo}>
+            Não existem datas disponíveis para esse evento.
+          </Text>
+        ) : (
+          todasAsDatas.map(([data, horarios]) => (
+            <View key={data} style={styles.grupoData}>
+              <Text style={styles.data}>
+                {data.split("-").reverse().join("/")}
+              </Text>
+
+              <View style={styles.listaHorarios}>
+                {horarios.map((item) => renderizarHorario(item))}
+              </View>
+            </View>
+          ))
+        )
       ) : horariosDoDia.length === 0 ? (
         <Text style={styles.textoInfo}>
           Não existem horários disponíveis para essa data.
         </Text>
       ) : (
         <View style={styles.listaHorarios}>
-          {horariosDoDia.map((item) => (
-            <Pressable
-              key={item.id}
-              disabled={!item.disponivel}
-              onPress={() => onSelecionarHorario(item.id)}
-              style={[
-                styles.botaoHorario,
-                !item.disponivel && styles.horarioIndisponivel,
-                horarioSelecionado === item.id && styles.horarioSelecionado,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.textoHorario,
-                  !item.disponivel && styles.textoIndisponivel,
-                  horarioSelecionado === item.id && styles.textoSelecionado,
-                ]}
-              >
-                {item.horario}
-              </Text>
-
-              {!item.disponivel && (
-                <Text style={styles.textoIndisponivel}>
-                  Esgotado
-                </Text>
-              )}
-            </Pressable>
-          ))}
+          {horariosDoDia.map((item) => renderizarHorario(item))}
         </View>
       )}
     </View>
@@ -104,6 +124,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#722F37",
     fontFamily: fonts.dmSansMedium,
+    marginBottom: 10,
+  },
+  grupoData: {
+    marginBottom: 18,
   },
   textoInfo: {
     fontSize: 14,
