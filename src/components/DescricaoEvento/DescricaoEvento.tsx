@@ -6,14 +6,16 @@ interface Props {
   nome: string;
   local: string;
   descricao: string;
+  cidade: string;
+  estado: string;
 }
 
-export default function DescricaoEvento({ nome, local, descricao }: Props) {
+export default function DescricaoEvento({ nome, local, descricao, cidade, estado }: Props) {
   return (
     <View style={styles.containerDescricao}>
       <Text style={styles.titulo}>{nome || "Nome do evento"}</Text>
 
-      <Text style={styles.local}>{local || "Local do evento"}</Text>
+      <Text style={styles.local}>{local || "Local do evento"}, {cidade}-{estado}</Text>
 
       <Text style={styles.subtitulo}>Sobre o evento</Text>
 

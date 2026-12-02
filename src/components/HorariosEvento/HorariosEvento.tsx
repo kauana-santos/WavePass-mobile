@@ -26,7 +26,7 @@ export default function HorariosEvento({
   const [toastVisivel, setToastVisivel] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const progressAnim = useRef(new Animated.Value(1)).current;
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const dataFormatada = dataSelecionada
     ? dataSelecionada.split("-").reverse().join("/")
