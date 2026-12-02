@@ -1,11 +1,11 @@
 
 import { Link, useRouter } from "expo-router";
-import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, KeyboardAvoidingView, Platform } from "react-native";
+import { Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { fonts } from "@/styles/globalStyles";
 import { useState } from "react";
-import { useAuth } from "../context/AuthContext";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAuth } from "../../contexts/AuthContext";
 
 export default function Signup() {
 

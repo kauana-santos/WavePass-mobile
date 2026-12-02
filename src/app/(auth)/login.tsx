@@ -1,8 +1,8 @@
-import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, TextInput, View,KeyboardAvoidingView  } from "react-native";
-import { fonts } from '@/styles/globalStyles'
-import { useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import { fonts } from '@/styles/globalStyles';
 import { Link, useRouter } from "expo-router";
+import { useState } from "react";
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useAuth } from "../../contexts/AuthContext";
 
 export default function login() {
     const { onLogin } = useAuth();

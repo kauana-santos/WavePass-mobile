@@ -31,6 +31,8 @@ const TOKEN_KEY = "wavepass_token";
 const USER_ID_KEY = "wavepass_user_id";
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL || "https://wavepass-api.onrender.com").replace(/\/+$/, "");
 
+console.log("API URL:", API_URL);
+
 const AuthContext = createContext<AuthProps>({});
 
 export const useAuth = () => {

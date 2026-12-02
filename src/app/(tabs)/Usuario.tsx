@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from "react";
-import { Text, View, StyleSheet, TouchableOpacity, Alert, ActivityIndicator} from "react-native";
 import Header from "@/components/Header/Header";
+import { buscaUsuario, Usuario as UsuarioType } from "@/services/usuarioService";
 import { fonts } from "@/styles/globalStyles";
 import { Feather } from "@react-native-vector-icons/feather";
 import { router } from "expo-router";
-import { useAuth } from "../context/AuthContext";
-import { buscaUsuario, Usuario as UsuarioType } from "@/services/usuarioService";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useAuth } from "../../contexts/AuthContext";
 
 export default function Usuario() {
   const { authState, onLogout } = useAuth();
