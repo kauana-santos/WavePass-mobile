@@ -1,5 +1,5 @@
 import axios from "axios";
-import { API_URL } from "../app/context/AuthContext";
+import { API_URL } from "../contexts/AuthContext";
 import { EntradaHistorico } from "../utils/chatState";
 
 interface EnvioMensagem {

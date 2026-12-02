@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useContext, useLayoutEffect, useReducer, useRef } from "react";
-import { useAuth } from "../app/context/AuthContext";
 import { enviarMensagem } from "../services/chatService";
 import { avisoErro, chatReducer, ChatState, estadoInicial, Mensagem } from "../utils/chatState";
+import { useAuth } from "./AuthContext";
 
 interface ChatContextValue extends ChatState {
   setTexto: (texto: string) => void;

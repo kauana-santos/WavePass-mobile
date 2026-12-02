@@ -1,9 +1,9 @@
+import { ChatProvider } from "@/contexts/ChatContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { AuthProvider } from "./context/AuthContext";
-import { ChatProvider } from "@/contexts/ChatContext";
+import { AuthProvider } from "../contexts/AuthContext";
 
 const queryClient = new QueryClient();
 
