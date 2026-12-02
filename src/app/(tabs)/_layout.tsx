@@ -7,13 +7,14 @@ import {useSafeAreaInsets} from "react-native-safe-area-context"
 export default function Tabslayout() {
     const inserts = useSafeAreaInsets();
   return (
-    <Tabs 
+    <Tabs backBehavior="firstRoute"
         screenOptions={{
         
         headerShown: false,
         tabBarShowLabel: false,
         tabBarActiveTintColor: '#722F37',
         tabBarInactiveTintColor: '#999999',
+        tabBarHideOnKeyboard: true,
 
         tabBarStyle: {
           backgroundColor: "#f5e6c8",
@@ -40,11 +41,12 @@ export default function Tabslayout() {
         <Tabs.Screen
             name="Chatbot"
             options={{
-                title: 'Chatbot',
+                title: 'Wave',
+                tabBarAccessibilityLabel: 'Abrir chat',
 
                 tabBarIcon: () => (
                 <Image
-                    source={require('@/assets/images/ticket.png')}
+                    source={require('@/assets/images/mascotes/wave.png')}
                     style={{
                     width: 50,
                     height: 50,

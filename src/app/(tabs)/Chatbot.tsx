@@ -1,196 +1,135 @@
-import React, { useState, useRef } from 'react';
-import { View, Image, Text, TextInput, Pressable, StyleSheet, FlatList, ActivityIndicator, KeyboardAvoidingView, Platform} from 'react-native';
+import { useCallback, useRef } from "react";
+import { FlatList, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@react-native-vector-icons/feather";
-import { fonts } from '@/styles/globalStyles';
+import Markdown from "@ronradtke/react-native-markdown-display";
+import * as WebBrowser from "expo-web-browser";
+import { useChat } from "@/contexts/ChatContext";
+import { fonts } from "@/styles/globalStyles";
+import { Mensagem } from "@/utils/chatState";
 
-interface Mensagem {
-  id: string;
-  remetente: 'ia' | 'cliente';
-  texto: string;
+function abrirLink(url: string) {
+  if (/^https?:\/\//i.test(url)) {
+    void WebBrowser.openBrowserAsync(url).catch(() => undefined);
+  }
+  return false;
 }
 
 export default function Chatbot() {
-  const [textoDigitado, setTextoDigitado] = useState('') 
-  
-  const [mensagens, setMensagens] = useState<Mensagem[]>([
-    {
-      id: '1',
-      remetente: 'ia',
-      texto: 'Olá! Me chamo Wave, como posso te ajudar hoje?',
-    }
-  ])
+  const { mensagens, texto, enviando, setTexto, enviar } = useChat();
+  const lista = useRef<FlatList<Mensagem>>(null);
+  const desabilitado = !texto.trim() || enviando;
+  const rolar = useCallback(() => lista.current?.scrollToEnd({ animated: true }), []);
 
-  const [carregando, setCarregando] = useState(false)
-
-  const flatListRef = useRef<FlatList>(null)
-
-  async function enviarMensagem() {
-    if (!textoDigitado.trim() || carregando) return
-
-    const pergunta = textoDigitado.trim()
-    
-    const novaMsgCliente: Mensagem = {
-      id: Date.now().toString(),
-      remetente: 'cliente',
-      texto: pergunta,
+  useFocusEffect(useCallback(() => {
+    const frame = requestAnimationFrame(rolar);
+    const teclado = Keyboard.addListener("keyboardDidShow", rolar);
+    return () => {
+      cancelAnimationFrame(frame);
+      teclado.remove();
+      Keyboard.dismiss();
     };
+  }, [rolar]));
 
-    setMensagens((prev) => [...prev, novaMsgCliente])
-    setTextoDigitado('') // Limpa
-    setCarregando(true)
-
-    try {
-      // Envia a pergunta para o backend
-      const response = await fetch('_______', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ mensagem: pergunta }), // Ajustar conforme o backend
-      });
-
-      const data = await response.json()
-
-      const novaMsgIA: Mensagem = {
-        id: (Date.now() + 1).toString(),
-        remetente: 'ia',
-        texto: data.resposta || 'Não consegui entender a resposta.', // Ajustar 'data.resposta' para o nome que está no backend
-      }
-
-      setMensagens((prev) => [...prev, novaMsgIA])
-    } catch (error) {
-      // mensagem de erro
-      const msgErro: Mensagem = {
-        id: (Date.now() + 1).toString(),
-        remetente: 'ia',
-        texto: 'Desculpe, tive um problema para me conectar com o servidor.',
-      }
-      setMensagens((prev) => [...prev, msgErro])
-      console.error('Erro ao chamar API:', error)
-    } finally {
-      setCarregando(false)
-    }
+  function fechar() {
+    Keyboard.dismiss();
+    router.navigate("/(tabs)");
   }
 
   return (
-    <KeyboardAvoidingView 
-      style={styles.container} 
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined} //teclado da tela do celular
-    >
-      <View style={styles.header}>
-        <Image source={require('@/assets/images/ticket.png')} />
-      </View>
-
-      {/* balão de mensagem */}
-      <FlatList
-        ref={flatListRef}
-        data={mensagens}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.chat}
-        showsVerticalScrollIndicator={false}
-        onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
-        renderItem={({ item }) => {
-          const isIA = item.remetente === 'ia';
-          return (
-            <View style={isIA ? styles.balaoIA : styles.balaoCliente}>
-              <Text style={styles.nome}>{isIA ? 'Wave' : 'Você'}</Text>
-              <Text>{item.texto}</Text>
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+      <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <View style={styles.header}>
+          <Image source={require("@/assets/images/mascotes/wave.png")} style={styles.mascote} accessibilityLabel="Wave" />
+          <Pressable onPress={fechar} style={styles.fechar} accessibilityRole="button" accessibilityLabel="Fechar chat" hitSlop={8}>
+            <Feather name="x" size={24} color="#171717" />
+          </Pressable>
+        </View>
+        <FlatList
+          ref={lista}
+          data={mensagens}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.chat}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          onContentSizeChange={rolar}
+          onLayout={rolar}
+          renderItem={({ item }) => (
+            <View style={[styles.balao, item.autor === "usuario" && styles.usuario]}>
+              <Text style={styles.nome}>{item.autor === "agente" ? "Wave" : "Você"}</Text>
+              {item.autor === "agente" ? (
+                <Markdown style={markdownStyles} onLinkPress={abrirLink}>{item.texto}</Markdown>
+              ) : (
+                <Text style={styles.texto} selectable>{item.texto}</Text>
+              )}
             </View>
-          );
-        }}
-        ListFooterComponent={
-          carregando ? (
-            <View style={styles.balaoIA}>
+          )}
+          ListFooterComponent={enviando ? (
+            <View style={styles.balao} accessibilityLiveRegion="polite" accessibilityState={{ busy: true }}>
               <Text style={styles.nome}>Wave</Text>
-              <ActivityIndicator size="small" color="#253B70" />
+              <Text style={styles.digitando}>Digitando...</Text>
             </View>
-          ) : null
-        }
-      />
-
-      <View style={styles.envioMsg}>
-        <TextInput
-          style={styles.caixaMsg}
-          placeholder="Escreva aqui..."
-          placeholderTextColor="#929292"
-          value={textoDigitado}
-          onChangeText={setTextoDigitado}
+          ) : undefined}
         />
-        <Pressable 
-          style={[styles.btnEnviar, carregando && { opacity: 0.6 }]} 
-          onPress={enviarMensagem}
-          disabled={carregando}
-        >
-          <Feather 
-            name="send" 
-            size={24}
-            color="#ffffff"
+        <View style={styles.compositor}>
+          <TextInput
+            style={styles.campo}
+            placeholder="Escreva aqui..."
+            placeholderTextColor="#666666"
+            accessibilityLabel="Mensagem para Wave"
+            value={texto}
+            onChangeText={setTexto}
+            maxLength={1000}
+            returnKeyType="send"
+            onSubmitEditing={() => void enviar()}
+            submitBehavior="submit"
           />
-        </Pressable>
-      </View>
-    </KeyboardAvoidingView>
-  )
+          <Pressable
+            style={[styles.enviar, desabilitado && styles.desabilitado]}
+            onPress={() => void enviar()}
+            disabled={desabilitado}
+            accessibilityRole="button"
+            accessibilityLabel="Enviar mensagem"
+            accessibilityState={{ disabled: desabilitado, busy: enviando }}
+          >
+            <Feather name="send" size={22} color="#ffffff" />
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F2F2F2',
-  },
-  header: {
-    backgroundColor: '#F5E6C8',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 7,
-  },
-  chat: {
-    padding: 16,
-    gap: 16,
-    flexGrow: 1,
-  },
-  balaoIA: {
-    backgroundColor: '#FFFFFF',
-    alignSelf: 'flex-start',
-    maxWidth: '75%',
-    padding: 12,
-    borderRadius: 12,
-  },
-  nome: {
-    fontSize: 10,
-    color: '#929292',
-    fontFamily: fonts.dmSans,
-    marginBottom: 4,
-  },
-  balaoCliente: {
-    backgroundColor: '#FFFFFF',
-    alignSelf: 'flex-end',
-    padding: 12,
-    maxWidth: '75%',
-    borderRadius: 12,
-  },
-  envioMsg: {
-    backgroundColor: '#F5E6C8',
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 10,
-  },
-  caixaMsg: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 2,
-    paddingHorizontal: 10,
-    color: '#000000',
-    fontFamily: fonts.dmSans,
-    height: 46,
-  },
-  btnEnviar: {
-    backgroundColor: '#253B70',
-    borderRadius: 2,
-    width: 46,
-    height: 46,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-})
+  container: { flex: 1, backgroundColor: "#f8f8f8" },
+  header: { backgroundColor: "#F5E6C8", alignItems: "center", justifyContent: "center", height: 76 },
+  mascote: { width: 64, height: 64, resizeMode: "contain" },
+  fechar: { position: "absolute", right: 12, padding: 12 },
+  chat: { padding: 16, gap: 20, flexGrow: 1 },
+  balao: { alignSelf: "flex-start", maxWidth: "78%", minWidth: 80, backgroundColor: "#ffffff", borderRadius: 12, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 10 },
+  usuario: { alignSelf: "flex-end" },
+  nome: { fontSize: 12, color: "#666666", fontFamily: fonts.dmSans, marginBottom: 4 },
+  texto: { fontSize: 15, lineHeight: 22, color: "#171717", fontFamily: fonts.dmSans, flexShrink: 1 },
+  digitando: { color: "#888888", fontFamily: fonts.dmSans, fontSize: 15 },
+  compositor: { backgroundColor: "#F5E6C8", flexDirection: "row", alignItems: "center", padding: 12, gap: 12 },
+  campo: { flex: 1, minWidth: 0, backgroundColor: "#ffffff", borderRadius: 8, paddingHorizontal: 12, height: 46, fontFamily: fonts.dmSans, fontSize: 14, color: "#171717" },
+  enviar: { backgroundColor: "#722F37", width: 46, height: 46, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  desabilitado: { opacity: 0.5 },
+});
+
+const markdownStyles = StyleSheet.create({
+  body: { color: "#171717", fontSize: 15, lineHeight: 22, fontFamily: fonts.dmSans, flexShrink: 1 },
+  paragraph: { marginTop: 4, marginBottom: 6, flexShrink: 1 },
+  heading1: { fontSize: 16, lineHeight: 22, fontFamily: fonts.dmSansMedium },
+  heading2: { fontSize: 16, lineHeight: 22, fontFamily: fonts.dmSansMedium },
+  heading3: { fontSize: 16, lineHeight: 22, fontFamily: fonts.dmSansMedium },
+  heading4: { fontSize: 16, lineHeight: 22 },
+  heading5: { fontSize: 16, lineHeight: 22 },
+  heading6: { fontSize: 16, lineHeight: 22 },
+  link: { color: "#722F37", textDecorationLine: "underline" },
+  code_inline: { backgroundColor: "#f0f0f0", color: "#171717", fontSize: 13 },
+  code_block: { backgroundColor: "#f0f0f0", borderRadius: 6, borderWidth: 0, padding: 8, fontSize: 13, flexShrink: 1, maxWidth: "100%" },
+  fence: { backgroundColor: "#f0f0f0", borderRadius: 6, borderWidth: 0, padding: 8, fontSize: 13, flexShrink: 1, maxWidth: "100%" },
+  blockquote: { backgroundColor: "#f8f8f8", borderLeftColor: "#cccccc", borderLeftWidth: 3, paddingHorizontal: 8 },
+});

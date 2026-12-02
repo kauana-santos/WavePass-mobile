@@ -3,6 +3,7 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AuthProvider } from "./context/AuthContext";
+import { ChatProvider } from "@/contexts/ChatContext";
 
 const queryClient = new QueryClient();
 
@@ -20,7 +21,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <Stack screenOptions={{ headerShown: false }} />
+          <ChatProvider>
+            <Stack screenOptions={{ headerShown: false }} />
+          </ChatProvider>
         </AuthProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
