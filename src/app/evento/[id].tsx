@@ -89,6 +89,8 @@ export default function Evento() {
         nome={data.nome}
         local={data.local}
         descricao={data.descricaoCompleta}
+        cidade={data.cidade}
+        estado={data.estado}
         />
       </View>
 
