@@ -10,6 +10,7 @@ import { useLocalSearchParams } from "expo-router";
 import CalendarioEvento from "@/components/CalendarioEvento/CalendarioEvento";
 import HorariosEvento from "@/components/HorariosEvento/HorariosEvento";
 import DescricaoEvento from "@/components/DescricaoEvento/DescricaoEvento";
+import SetoresEvento from "@/components/SetoresEvento/SetoresEvento";
 
 interface EventoDados {
   id: number;
@@ -67,11 +68,11 @@ export default function Evento() {
   const horariosDoDia = horariosPorData[dataSelecionada] || [];
 
   if (isLoading) {
-    return <ActivityIndicator size="large" color="#722F37" />;
+    return <ActivityIndicator size="large" color="#722F37" style={styles.alinharCentro}/>;
   }
 
   if (isError || !data) {
-    return <Text>Não foi possível carregar o evento.</Text>;
+    return <Text style={styles.alinharCentro}>Não foi possível carregar o evento.</Text>;
   }
 
   return (
@@ -91,6 +92,7 @@ export default function Evento() {
         descricao={data.descricaoCompleta}
         cidade={data.cidade}
         estado={data.estado}
+        faixaEtaria={data.faixaEtaria}
         />
       </View>
 
@@ -114,6 +116,9 @@ export default function Evento() {
           horarioSelecionado={horarioSelecionado}
           onSelecionarHorario={(id: number) => setHorarioSelecionado(id)}
         />
+        
+        <SetoresEvento setores={data.setores} />
+        
       </View>
 
     </ScrollView>
@@ -139,5 +144,10 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginTop: 15,
     marginBottom: 30,
-  }
+  },
+  alinharCentro: {
+  flex: 1,
+  justifyContent: "center",
+  alignItems: "center",
+},
 });

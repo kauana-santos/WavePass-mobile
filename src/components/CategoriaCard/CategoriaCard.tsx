@@ -12,7 +12,7 @@ interface CardProps{
 export default function CategoriaCard({ icon, categoryName, onPress, selecionado }: CardProps) {
   return (
     <Pressable style={[style.containerCategory, selecionado && style.selecionada]} onPress={onPress}>
-      <Image style={style.iconImg} source={icon}/>
+      <Image style={style.iconImg} source={icon} />
       <Text style={style.texto}>{categoryName}</Text>
     </Pressable>
   );
@@ -35,11 +35,11 @@ const style = StyleSheet.create({
     borderWidth: 3
     },
   iconImg:{
-    height:100,
+    height:98,
     width:100
   },
   texto:{
     fontFamily: fonts.caprasimo,
-    fontSize: 19
+    fontSize: 17
   }
 })

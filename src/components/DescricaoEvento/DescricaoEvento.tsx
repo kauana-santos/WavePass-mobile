@@ -8,14 +8,17 @@ interface Props {
   descricao: string;
   cidade: string;
   estado: string;
+  faixaEtaria: string;
 }
 
-export default function DescricaoEvento({ nome, local, descricao, cidade, estado }: Props) {
+export default function DescricaoEvento({ nome, local, descricao, cidade, estado, faixaEtaria }: Props) {
   return (
     <View style={styles.containerDescricao}>
       <Text style={styles.titulo}>{nome || "Nome do evento"}</Text>
 
       <Text style={styles.local}>{local || "Local do evento"}, {cidade}-{estado}</Text>
+
+      <Text style={styles.idade}>Faixa etária: {faixaEtaria}</Text>
 
       <Text style={styles.subtitulo}>Sobre o evento</Text>
 
@@ -37,6 +40,11 @@ const styles = StyleSheet.create({
   },
   local: {
     fontSize: 15,
+    marginBottom: 20,
+  },
+  idade:{
+    fontFamily: fonts.dmSansMedium,
+    fontSize:14,
     marginBottom: 20,
   },
   subtitulo: {
