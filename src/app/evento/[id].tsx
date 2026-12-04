@@ -10,6 +10,7 @@ import { useLocalSearchParams } from "expo-router";
 import CalendarioEvento from "@/components/CalendarioEvento/CalendarioEvento";
 import HorariosEvento from "@/components/HorariosEvento/HorariosEvento";
 import DescricaoEvento from "@/components/DescricaoEvento/DescricaoEvento";
+import SetoresEvento from "@/components/SetoresEvento/SetoresEvento";
 
 interface EventoDados {
   id: number;
@@ -114,6 +115,10 @@ export default function Evento() {
           horarioSelecionado={horarioSelecionado}
           onSelecionarHorario={(id: number) => setHorarioSelecionado(id)}
         />
+
+        
+        <SetoresEvento setores={data.setores} />
+        
       </View>
 
     </ScrollView>
